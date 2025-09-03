@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Campus Health Hub · Prototype</title>
+  <style>
+    :root { --bg:#f9fafb; --bg-soft:#fff; --card:#fff; --muted:#6b7280; --text:#111827; --accent:#22c55e; --accent-2:#06b6d4; --radius:12px; }
+    body{margin:0;font-family:sans-serif;background:var(--bg);color:var(--text)}
+    header{position:sticky;top:0;background:var(--bg-soft);border-bottom:1px solid #e5e7eb;z-index:10}
+    .wrap{max-width:1200px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:16px}
+    .brand{font-weight:700;font-size:18px}
+    main{padding:28px 20px 48px}
+    .grid{max-width:1200px;margin:0 auto;display:grid;gap:18px;grid-template-columns:repeat(12,1fr)}
+    .card{grid-column:span 12;background:var(--card);border:1px solid #e5e7eb;border-radius:var(--radius);padding:16px}
+    @media(min-width:860px){.col-6{grid-column:span 6}.col-4{grid-column:span 4}.col-8{grid-column:span 8}}
+    .progress{height:8px;background:#f3f4f6;border-radius:999px;overflow:hidden;margin:8px 0}
+    .progress span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+    .metrics{display:grid;gap:10px}
+    @media(min-width:860px){.metrics{grid-template-columns:1fr 1fr}}
+    .metric{background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:12px}
+    .mbar{height:8px;background:#eef2f7;border-radius:999px;overflow:hidden}
+    .mbar span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+    .mmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+    .calendar-modal{display:none;position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:24px}
+    .calendar-content{background:#fff;border-radius:12px;padding:20px;width:min(920px,96vw);max-height:84vh;overflow:auto}
+    .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:8px}
+    .calendar-grid div{padding:8px;border:1px solid #e5e7eb;border-radius:4px;position:relative;font-size:13px}
+    .booked{background:#dcfce7!important;border-color:#86efac!important}
+    .legend{display:flex;gap:8px;font-size:12px;color:var(--muted);margin:6px 0}
+    .legend .swatch{width:12px;height:12px;border-radius:4px;background:#dcfce7;border:1px solid #86efac}
+    .table{width:100%;border-collapse:collapse}
+    .table th,.table td{text-align:left;padding:10px 8px;font-size:14px}
+    .table thead th{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#6b7280;border-bottom:1px solid #e5e7eb}
+    .rowlist{display:grid;gap:10px}
+    .rowlist .row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f9fafb;border:1px solid #e5e7eb;padding:10px 12px;border-radius:8px}
+    .meta{color:#6b7280;font-size:13px}
+    .btn{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:6px 10px;border:1px solid #d1d5db;background:#f9fafb;color:#111827;font-weight:500;font-size:13px}
+    .btn.primary{background:#22c55e;color:#fff;border-color:#16a34a}
+    .btn.secondary{background:#f0f9ff;color:#0284c7;border-color:#bae6fd}
+  </style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">Campus Health Hub · Prototype</div></div></header>
+<main>
+  <section class="grid">
+    <article class="card col-12">
+      <h2>Deine Woche auf einen Blick</h2>
+      <p class="meta">Bewegung · Ernährung · geplante Kurse</p>
+      <div class="progress"><span style="width:40%"></span></div>
+      <div class="metrics">
+        <div class="metric">
+          <h3>Schritte heute</h3>
+          <div class="mbar"><span id="stepBar"></span></div>
+          <div class="mmeta"><span id="stepVal">0 / 8.000</span><span id="stepPct">0%</span></div>
+        </div>
+        <div class="metric">
+          <h3>Community‑Challenge: 3× Sport/Woche</h3>
+          <div class="mbar"><span id="chBar"></span></div>
+          <div class="mmeta"><span id="chVal">0 / 3 gebucht</span><span id="chPct">0%</span></div>
+        </div>
+      </div>
+      <button id="openCalendar" class="btn primary">Kalender öffnen</button>
+      <div style='margin-top:12px;padding:12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;'>
+        <span><strong>Gemeinsam statt allein:</strong> Tritt der Fitness-Teams-Gruppe bei und hol dir Motivation, Live-Sessions und Challenges.</span>
+        <a class='btn primary' href='https://teams.microsoft.com/' target='_blank'>Teams beitreten</a>
+      </div>
+    </article>
+
+    <!-- Online-Fitness-Stunden -->
+    <article class="card col-8">
+      <h2>Online‑Fitness‑Stunden (heute & morgen)</h2>
+      <table class="table">
+        <thead><tr><th>Kurs / Format</th><th>Zeit</th><th>Coach</th><th>Aktion</th></tr></thead>
+        <tbody>
+          <tr><td>Morning Mobility – Desk Break (10′)</td><td>09:00–09:10</td><td>Alex (Physio)</td><td><a class="btn secondary" href="#">Mitmachen</a></td></tr>
+          <tr><td>Full‑Body Express (15′)</td><td>14:00–14:15</td><td>Mara (Athletic)</td><td><a class="btn secondary" href="#">Mitmachen</a></td></tr>
+          <tr><td>Yoga Flow – After Study (30′)</td><td>Morgen · 18:30–19:00</td><td>Nora (RYT200)</td><td><a class="btn secondary" href="#">Mitmachen</a></td></tr>
+        </tbody>
+      </table>
+    </article>
+
+    <!-- Sportstunden in deiner Stadt -->
+    <article class="card col-4">
+      <h2>Sportstunden in deiner Stadt</h2>
+      <div class="rowlist">
+        <div class="row"><div><strong>Functional HIIT (45′)</strong><div class="meta">18:30 · Urban Gym, Altstadt</div></div><a class="btn primary" href="#">Reservieren</a></div>
+        <div class="row"><div><strong>Yoga – After Study (60′)</strong><div class="meta">20:00 · Studio Om, Weststadt</div></div><a class="btn primary" href="#">Reservieren</a></div>
+        <div class="row"><div><strong>Laufgruppe Campus (30′)</strong><div class="meta">Morgen · 07:15 · Neckarufer</div></div><a class="btn primary" href="#">Teilnehmen</a></div>
+      </div>
+    </article>
+
+    <!-- Meal-Prep Ideen -->
+    <article class="card col-12">
+      <h2>Meal‑Prep Ideen · Diese Woche</h2>
+      <div class="rowlist">
+        <div class="row"><div><strong>Montag – Mediterrane Quinoa‑Bowl</strong><div class="meta">15 Min · Gemüse, Feta, Kichererbsen · Rezept</div></div><a class="btn" href="#">Einkaufsliste</a></div>
+        <div class="row"><div><strong>Mittwoch – Linsen‑Curry (2 Port.)</strong><div class="meta">25 Min · gut vorzubereiten · Rezept</div></div><a class="btn" href="#">Einkaufsliste</a></div>
+        <div class="row"><div><strong>Freitag – Ofen‑Gemüse & Tofu</strong><div class="meta">20 Min · Blechgericht · Rezept</div></div><a class="btn" href="#">Einkaufsliste</a></div>
+      </div>
+    </article>
+  </section>
+</main>
+
+<div class="calendar-modal" id="calendarModal">
+  <div class="calendar-content">
+    <h3>Kalender – Monat</h3>
+    <div class="legend"><span class="swatch"></span> grün = gebuchte Sportstunde</div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+    <button id="closeCalendar" class="btn">Schließen</button>
+  </div>
+</div>
+
+<script>
+// Schritte fest auf 3.500
+(function(){
+  const stepGoal=8000, steps=3500;
+  const pct=Math.round((steps/stepGoal)*100);
+  document.getElementById('stepBar').style.width=pct+'%';
+  document.getElementById('stepVal').textContent=steps.toLocaleString('de-DE')+' / '+stepGoal.toLocaleString('de-DE');
+  document.getElementById('stepPct').textContent=pct+'%';
+  // Challenge
+  const today=(new Date().getDay()+6)%7;
+  let booked=0; for(let i=0;i<=today;i++){ if([0,2,4].includes(i)) booked++; }
+  booked=Math.min(3,booked);
+  const cp=Math.round((booked/3)*100);
+  document.getElementById('chBar').style.width=cp+'%';
+  document.getElementById('chVal').textContent=booked+' / 3 gebucht';
+  document.getElementById('chPct').textContent=cp+'%';
+})();
+
+// Kalender öffnen/schließen
+(function(){
+  const modal=document.getElementById('calendarModal');
+  const grid=document.getElementById('calendarGrid');
+  document.getElementById('openCalendar').onclick=()=>{modal.style.display='flex';render()};
+  document.getElementById('closeCalendar').onclick=()=>{modal.style.display='none'};
+  function render(){
+    grid.innerHTML='';
+    const DOW=['Mo','Di','Mi','Do','Fr','Sa','So'];
+    DOW.forEach(d=>{const h=document.createElement('div');h.textContent=d;h.style.fontWeight='600';grid.appendChild(h)});
+    const now=new Date();
+    const year=now.getFullYear(),month=now.getMonth();
+    const first=new Date(year,month,1);
+    const start=(first.getDay()+6)%7;
+    const days=new Date(year,month+1,0).getDate();
+    for(let i=0;i<start;i++){grid.appendChild(document.createElement('div'))}
+    const extra=new Set(); while(extra.size<2){extra.add(Math.floor(1+Math.random()*days));}
+    for(let d=1; d<=days; d++){
+      const cell=document.createElement('div');cell.textContent=d;
+      const dow=(new Date(year,month,d).getDay()+6)%7;
+      if(dow===0||dow===2||dow===4||extra.has(d))cell.classList.add('booked');
+      grid.appendChild(cell);
+    }
+  }
+})();
+</script>
+</body>
+</html>
